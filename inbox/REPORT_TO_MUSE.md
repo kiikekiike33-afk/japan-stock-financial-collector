@@ -572,3 +572,17 @@
   3. **Streamlit Cloud 側（追加作業）の状況【ブロック中】**:
      - `share.streamlit.io` 上の `japan-stock-collector` における Secrets 更新のためブラウザ操作を実行したが、Chrome のリモートデバッグ接続ファイル `C:\Users\kiike\AppData\Local\Google\Chrome\User Data\DevToolsActivePort` が見つからず停止。
      - Chrome で `chrome://inspect/#remote-debugging` を有効化後に再開可能（または Streamlit Cloud 管理画面からの手動設定が必要）。
+
+
+## Google Drive 保存先フォルダID変更（Streamlit Cloud 側 Secrets 更新完了）（2026-11-22）
+
+- **実施日時**: 2026-11-22 14:46
+- **実施内容と確認結果**:
+  1. **Streamlit Cloud Settings → Secrets 更新**:
+     - Chrome リモートデバッグ有効化およびユーザーによる Streamlit Community Cloud サインイン完了後、対象アプリ（`https://japan-stock-collector.streamlit.app/`）の Settings → Secrets を開いて更新を実施。
+     - 既存の Secrets に `GDRIVE_ROOT_FOLDER_ID` キーが存在しなかったため、末尾に `GDRIVE_ROOT_FOLDER_ID = "1te4F2oDZECvcQV9sY-5MHKcypr0MxYcf"` を1行追加（既存キー `EDINET_API_KEY`、`GDRIVE_TOKEN_JSON` は変更・削除なし）。
+     - 「Save changes」にて保存（`POST .../secrets` HTTP 202）され、Secrets 画面再読み込みでも設定反映・他キー保持を確認。
+  2. **再起動後のアプリ起動確認**:
+     - `https://japan-stock-collector.streamlit.app/` を開き、スリープ状態から復帰・再起動させたうえで、Secrets parse error や Traceback 等のエラーなしにトップ画面（「日本株財務データ収集 & Google Drive連携ツール」）が正常表示されることを確認（データ収集実行操作は未実施）。
+  3. **完了ステータス更新**:
+     - PC側の検証（`.env` 設定反映、1965フォルダID `1pf0cfyNBQmlW1OujcjbZFVzMMT-0Y4I1` 解決、新規フォルダ非作成、単体テスト15件全パス）とあわせ、全作業を `status: completed` として完了マーカーを更新。
