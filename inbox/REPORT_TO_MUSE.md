@@ -553,3 +553,22 @@
        - `20261111_自己株式取得に係る事項の決定に関するお知らせ（15:30）_2181.txt` (ID: 1femSXrKvvg8DOheZT4RgyxG7BEmf2vmz)
        - `20261111_半期報告書_S100ZEUZ_2181.txt` (ID: 1SyXJ9cCfjRpoXQUdZmWG4prF5rMacZtL)
        - 結合PDF: `2181_パーソルホールディングス_2026_決算短信.pdf`、`2181_パーソルホールディングス_2026_半期報告書.pdf`、`2181_パーソルホールディングス_2026_その他.pdf` にも包含
+
+
+## Google Drive 保存先フォルダID（GDRIVE_ROOT_FOLDER_ID）の変更と検証（2026-11-22）
+
+- **実施日時**: 2026-11-22 14:17
+- **実施内容と確認結果**:
+  1. **PC側の設定方式確認と `.env` 更新**:
+     - `src/utils/config.py` が `python-dotenv`（`load_dotenv()`）で `.env` を読み込む方式であることを確認（Windows 環境変数および `.streamlit/secrets.toml` には未設定、`.env` は既存1キーのみの状態）。
+     - プロジェクトルートの `.env` 末尾に `GDRIVE_ROOT_FOLDER_ID=1te4F2oDZECvcQV9sY-5MHKcypr0MxYcf` を1行追加（既存変数は未変更・コード変更なし）。
+  2. **PC側のフォルダ解決・非新規作成検証**:
+     - `chrono_env` の Python にて `src.utils.config` を読み込み、`GDRIVE_ROOT_FOLDER_ID` が `1te4F2oDZECvcQV9sY-5MHKcypr0MxYcf` であることを確認。
+     - `get_company_name("1965")` で `"テクノ菱和"` を取得し、フォルダ名 `"1965_テクノ菱和_NotebookLMソース"` に対して `get_or_create_folder(service, folder_name, parent_id=GDRIVE_ROOT_FOLDER_ID)` を実行。
+     - 戻り値として移動済みの既存フォルダ ID `1pf0cfyNBQmlW1OujcjbZFVzMMT-0Y4I1`（`parents: ['1te4F2oDZECvcQV9sY-5MHKcypr0MxYcf']`）が返却されることを確認。
+     - 実行前後でアプリから参照可能なフォルダ総数は 36件のまま変化なく（新規作成 0件）、親フォルダ `1te4F2oDZECvcQV9sY-5MHKcypr0MxYcf` 以外に `1965` フォルダが存在しないことを確認。
+     - 既存単体テスト 15件（`unittest discover -s tests -v`）も全件パス（`OK`）を確認。
+     - （補足観測事実）親フォルダ ID `1te4F2oDZECvcQV9sY-5MHKcypr0MxYcf` 自体への直接 `files().get()` は `drive.file` スコープのため 404 Not Found となったが、移動済み子フォルダの検索・解決には影響なし。
+  3. **Streamlit Cloud 側（追加作業）の状況【ブロック中】**:
+     - `share.streamlit.io` 上の `japan-stock-collector` における Secrets 更新のためブラウザ操作を実行したが、Chrome のリモートデバッグ接続ファイル `C:\Users\kiike\AppData\Local\Google\Chrome\User Data\DevToolsActivePort` が見つからず停止。
+     - Chrome で `chrome://inspect/#remote-debugging` を有効化後に再開可能（または Streamlit Cloud 管理画面からの手動設定が必要）。
